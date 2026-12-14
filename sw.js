@@ -1,5 +1,5 @@
 // Speichert die App fürs Offline-Nutzen auf dem iPad
-const CACHE = 'gluehwein-v6';
+const CACHE = 'gluehwein-v7';
 const DATEIEN = ['./', 'index.html', 'monitor-karte.html', 'manifest.json', 'icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

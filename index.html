@@ -330,7 +330,7 @@
 
 <script>
 /* Fehler sichtbar machen (zur Fehlersuche auf dem iPad) */
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 function fehlerZeigen(text) {
   let el = document.getElementById('fehler');
   if (!el) {
@@ -493,14 +493,6 @@ const GETRAENKE = [
     zutaten: ['Saft von 2 Orangen', 'Heißes Wasser aus dem Automaten', '1 TL Honig', '1 Zimtstange'],
     schritte: ['Orangen auspressen und den Saft ins Glas geben.', 'Honig dazugeben.', 'Mit Heißwasser aus dem Automaten auffüllen: im Profil „Weihnachten“ „Heißwasser“ antippen.', 'Umrühren, Zimtstange dazu.'],
     wissen: 'Der alkoholfreie Liebling, auch für Kinder.' },
-
-  { id: 'spritz', kat: 'spritz', name: 'Aperol Spritz', alk: true,
-    text: 'Aperol, Sekt, ein Spritzer Wasser und Orange',
-    glas: 'wein', perlen: true, mix: '#F2703A',
-    schichten: [{ c: C.sekt, h: .4, q: 'flasche', f: 'sekt', a: .85 }, { c: C.aperol, h: .28, q: 'flasche', f: 'aperol' }, { c: C.wasser, h: .1, q: 'flasche', f: 'wasser', a: .6 }], deko: ['eis', 'orange'],
-    zutaten: ['9 cl Sekt', '6 cl Aperol', '3 cl Sprudel- oder Leitungswasser', '1 Orangenscheibe', 'Eis, falls vorhanden'],
-    schritte: ['Weinglas mit Eis füllen.', 'Erst Sekt, dann Aperol eingießen.', 'Mit einem Spritzer Wasser auffüllen.', 'Orangenscheibe dazu und kurz umrühren.'],
-    wissen: 'Merkregel 3-2-1: drei Teile Sekt, zwei Teile Aperol, ein Teil Wasser.' },
 
   { id: 'gintonic', kat: 'spritz', name: 'Gin Tonic', alk: true,
     text: 'Gin, Tonic und Zitrone',
