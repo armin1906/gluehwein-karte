@@ -330,7 +330,7 @@
 
 <script>
 /* Fehler sichtbar machen (zur Fehlersuche auf dem iPad) */
-const APP_VERSION = '5';
+const APP_VERSION = '6';
 function fehlerZeigen(text) {
   let el = document.getElementById('fehler');
   if (!el) {
@@ -1039,6 +1039,23 @@ listeBauen();
 schnee();
 
 /* Offline-Speicher (nur auf dem eigenen Webspace) */
+/* Neue Version automatisch laden (wichtig für die App auf dem Home-Bildschirm) */
+async function aufUpdatePruefen() {
+  if (location.protocol !== 'https:' || !location.hostname.endsWith('github.io')) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const { version } = await r.json();
+    if (!version || version === APP_VERSION || $('detail').classList.contains('on')) return;
+    // höchstens einmal pro Version neu laden, sonst Endlosschleife bei verzögertem Server
+    let versucht = null;
+    try { versucht = sessionStorage.getItem('updateVersuch'); sessionStorage.setItem('updateVersuch', version); } catch (e) {}
+    if (versucht !== version) location.reload();
+  } catch (e) {}
+}
+aufUpdatePruefen();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aufUpdatePruefen(); });
+setInterval(aufUpdatePruefen, 5 * 60 * 1000);
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }
