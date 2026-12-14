@@ -344,134 +344,134 @@ const GETRAENKE = [
   { id: 'roter', kat: 'gluehwein', name: 'Roter Glühwein', alk: true,
     text: 'Rotwein mit Zimt, Nelke, Sternanis und Orange',
     glas: 'henkel', heiss: true, schichten: [{ c: C.gwr, h: .78, q: 'kelle' }], deko: ['zimt', 'orange', 'anis'],
-    zutatenTitel: 'Zutaten für 1 Liter (etwa 5 Gläser)',
-    zutaten: ['1 l trockener Rotwein', '1 Bio-Orange', '2 Zimtstangen', '4 Nelken', '2 Sternanis', '3–4 EL Zucker oder Honig'],
-    schritte: ['Orange in Scheiben schneiden und ein paar Scheiben mit den Nelken spicken.', 'Alles zusammen in einen Topf geben.', 'Langsam erhitzen, aber nicht kochen lassen.', 'Etwa 30 Minuten bei kleiner Hitze ziehen lassen.', 'Gewürze herausnehmen und heiß ausschenken.'],
-    wissen: 'Nie kochen lassen: Ab etwa 78 °C verdampft der Alkohol, und der Wein wird bitter.' },
+    zutaten: ['Roter Glühwein aus dem Topf', 'Orangenscheibe nach Wunsch'],
+    schritte: ['Glas nehmen.', 'Mit der Kelle Glühwein aus dem Topf schöpfen.', 'Nach Wunsch eine Orangenscheibe dazu.'],
+    wissen: 'Bitte den Herd nicht hochdrehen: Ab etwa 78 °C verdampft der Alkohol, und der Wein wird bitter.' },
 
   { id: 'weisser', kat: 'gluehwein', name: 'Weißer Glühwein', alk: true,
     text: 'Weißwein mit Zitrone, Orange und Honig',
-    glas: 'henkel', heiss: true, schichten: [{ c: C.gww, h: .78, q: 'kelle' }], deko: ['zimt', 'zitrone'],
-    zutatenTitel: 'Zutaten für 1 Liter (etwa 5 Gläser)',
-    zutaten: ['1 l trockener Weißwein', '1 Bio-Zitrone', '1 Bio-Orange', '1 Zimtstange', '1 Sternanis', '3 EL Honig'],
-    schritte: ['Zitrone und Orange in Scheiben schneiden.', 'Wein, Früchte, Gewürze und Honig in den Topf geben.', 'Langsam erwärmen, nicht kochen.', '20–30 Minuten ziehen lassen und heiß servieren.'],
+    glas: 'henkel', heiss: true, schichten: [{ c: C.gww, h: .78, q: 'spender' }], deko: ['zimt', 'zitrone'],
+    zutaten: ['Weißer Glühwein aus dem Spender', 'Zitronenscheibe nach Wunsch'],
+    schritte: ['Glas unter den Hahn des Glühweinspenders stellen.', 'Hahn öffnen und das Glas zu etwa drei Vierteln füllen.', 'Nach Wunsch eine Zitronenscheibe dazu.'],
     wissen: 'Am besten passt ein trockener, fruchtiger Weißwein wie Riesling oder Müller-Thurgau.' },
 
   { id: 'schuss', kat: 'gluehwein', name: 'Glühwein mit Schuss', alk: true,
     text: 'Roter Glühwein mit 2 cl weißem Rum',
     glas: 'henkel', heiss: true, mix: '#8A2234',
     schichten: [{ c: C.gwr, h: .68, q: 'kelle' }, { c: C.rum, h: .1, q: 'flasche', f: 'rum' }], deko: ['orange'],
-    zutaten: ['1 Glas roter Glühwein', '2 cl weißer Rum', '1 Orangenscheibe'],
-    schritte: ['Heißen Glühwein ins Glas füllen.', 'Rum dazugießen.', 'Mit einer Orangenscheibe servieren.'],
+    zutaten: ['Roter Glühwein aus dem Topf', '2 cl weißer Rum', 'Orangenscheibe nach Wunsch'],
+    schritte: ['Glühwein mit der Kelle ins Glas schöpfen, etwas Platz lassen.', '2 cl weißen Rum dazugeben.', 'Nach Wunsch eine Orangenscheibe dazu.'],
     wissen: 'Der Klassiker auf jedem Weihnachtsmarkt. Den Rum erst ins Glas geben, nicht in den Topf.' },
 
   { id: 'italiener', kat: 'gluehwein', name: 'Roter Italiener', alk: true,
     text: 'Roter Glühwein mit 2 cl Amaretto',
     glas: 'henkel', heiss: true, mix: '#87261F',
     schichten: [{ c: C.gwr, h: .68, q: 'kelle' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['orange', 'anis'],
-    zutaten: ['1 Glas roter Glühwein', '2 cl Amaretto', '1 Orangenscheibe'],
-    schritte: ['Heißen Glühwein ins Glas füllen.', 'Amaretto dazugeben und kurz umrühren.', 'Mit Orangenscheibe servieren.'],
+    zutaten: ['Roter Glühwein aus dem Topf', '2 cl Amaretto', 'Orangenscheibe nach Wunsch'],
+    schritte: ['Glühwein mit der Kelle ins Glas schöpfen, etwas Platz lassen.', '2 cl Amaretto dazugeben und kurz umrühren.', 'Nach Wunsch eine Orangenscheibe dazu.'],
     wissen: 'Die Mandelnote vom Amaretto macht den Glühwein runder und etwas süßer.' },
 
   { id: 'engel', kat: 'gluehwein', name: 'Weißer Engel', alk: true,
     text: 'Weißer Glühwein mit 2 cl Amaretto',
     glas: 'henkel', heiss: true, mix: '#D89A45',
-    schichten: [{ c: C.gww, h: .68, q: 'kelle' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['zitrone'],
-    zutaten: ['1 Glas weißer Glühwein', '2 cl Amaretto', '1 Zitronenscheibe'],
-    schritte: ['Heißen weißen Glühwein ins Glas füllen.', 'Amaretto dazugießen.', 'Mit Zitronenscheibe servieren.'],
+    schichten: [{ c: C.gww, h: .68, q: 'spender' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['zitrone'],
+    zutaten: ['Weißer Glühwein aus dem Spender', '2 cl Amaretto', 'Zitronenscheibe nach Wunsch'],
+    schritte: ['Glas am Spender mit weißem Glühwein füllen, etwas Platz lassen.', '2 cl Amaretto dazugeben.', 'Nach Wunsch eine Zitronenscheibe dazu.'],
     wissen: 'Schmeckt nach Mandel und Honig, fast wie flüssiges Marzipan.' },
 
   { id: 'wintergin', kat: 'gluehwein', name: 'Winter-Gin', alk: true,
     text: 'Weißer Glühwein mit 2 cl Gin und Zitronenzeste',
     glas: 'henkel', heiss: true, mix: '#E2BE66',
-    schichten: [{ c: C.gww, h: .68, q: 'kelle' }, { c: C.gin, h: .1, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
-    zutaten: ['1 Glas weißer Glühwein', '2 cl Gin', 'Etwas Zitronenschale'],
-    schritte: ['Heißen weißen Glühwein ins Glas füllen.', 'Gin dazugeben.', 'Ein Stück Zitronenschale über dem Glas ausdrücken und hineingeben.'],
+    schichten: [{ c: C.gww, h: .68, q: 'spender' }, { c: C.gin, h: .1, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
+    zutaten: ['Weißer Glühwein aus dem Spender', '2 cl Gin', 'Etwas Zitronenschale'],
+    schritte: ['Glas am Spender mit weißem Glühwein füllen, etwas Platz lassen.', '2 cl Gin dazugeben.', 'Ein Stück Zitronenschale über dem Glas ausdrücken und hineingeben.'],
     wissen: 'Die Wacholdernote vom Gin passt gut zu Zimt und Zitrone.' },
 
   { id: 'kakao', kat: 'kakao', name: 'Heißer Kakao', alk: false,
     text: 'Mit Milch, auf Wunsch mit Sahne',
-    glas: 'latte', heiss: true, schichten: [{ c: C.kakao, h: .72, q: 'kelle' }], deko: ['sahne', 'pulver'],
-    zutaten: ['250 ml Milch', '2–3 TL Kakaopulver', 'Zucker nach Geschmack', 'Sahne nach Wunsch'],
-    schritte: ['Milch langsam erhitzen, nicht kochen.', 'Kakao und Zucker einrühren, bis alles gelöst ist.', 'Ins Glas füllen und mit Sahne krönen.'],
+    glas: 'latte', heiss: true, mix: C.kakao,
+    schichten: [{ c: C.milch, h: .72, q: 'auslauf' }], deko: ['sahne', 'pulver'],
+    zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', 'Sahne nach Wunsch'],
+    schritte: ['Glas unter den Auslauf stellen und das Profil „Warme Milch“ antippen.', 'Kakao einrühren, bis er sich gelöst hat.', 'Nach Wunsch Sahne obendrauf.'],
     wissen: 'Ein Hauch Zimt im Kakao passt wunderbar zum Glühweinabend.' },
 
   { id: 'lumumba', kat: 'kakao', name: 'Lumumba', alk: true,
     text: 'Kakao mit 4 cl Rum und Sahnehaube',
     glas: 'latte', heiss: true, mix: '#77482E',
-    schichten: [{ c: C.kakao, h: .62, q: 'kelle' }, { c: C.rum, h: .12, q: 'flasche', f: 'rum' }], deko: ['sahne', 'pulver'],
-    zutaten: ['1 Glas heißer Kakao', '4 cl Rum', 'Sahne'],
-    schritte: ['Heißen Kakao ins Glas füllen.', 'Rum dazugießen und umrühren.', 'Mit einer Sahnehaube servieren.'],
+    schichten: [{ c: C.kakao, h: .62, q: 'auslauf' }, { c: C.rum, h: .12, q: 'flasche', f: 'rum' }], deko: ['sahne', 'pulver'],
+    zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', '4 cl Rum', 'Sahne'],
+    schritte: ['Profil „Warme Milch“ antippen und Kakao einrühren.', '4 cl Rum dazugeben und umrühren.', 'Mit einer Sahnehaube servieren.'],
     wissen: 'Ein Klassiker aus der Skihütte. Wärmt von innen nach dem Spaziergang durch die Kälte.' },
 
   { id: 'kakaoamaretto', kat: 'kakao', name: 'Kakao Amaretto', alk: true,
     text: 'Kakao mit 2 cl Amaretto',
     glas: 'latte', heiss: true, mix: '#7A4526',
-    schichten: [{ c: C.kakao, h: .66, q: 'kelle' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
-    zutaten: ['1 Glas heißer Kakao', '2 cl Amaretto', 'Sahne nach Wunsch'],
-    schritte: ['Heißen Kakao ins Glas füllen.', 'Amaretto einrühren.', 'Nach Wunsch mit Sahne servieren.'],
+    schichten: [{ c: C.kakao, h: .66, q: 'auslauf' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
+    zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', '2 cl Amaretto', 'Sahne nach Wunsch'],
+    schritte: ['Profil „Warme Milch“ antippen und Kakao einrühren.', '2 cl Amaretto dazugeben.', 'Nach Wunsch Sahne obendrauf.'],
     wissen: 'Schokolade und Mandel: schmeckt wie ein Stück Weihnachtsgebäck.' },
 
   { id: 'mocca', kat: 'kakao', name: 'Mocca', alk: false,
     text: 'Kakao mit einem Espresso',
     glas: 'latte', heiss: true,
-    schichten: [{ c: C.kakao, h: .55, q: 'kelle' }, { c: C.espresso, h: .2, q: 'auslauf' }], deko: ['sahne'],
-    zutaten: ['200 ml heißer Kakao', '1 Espresso aus dem Vollautomaten', 'Sahne nach Wunsch'],
-    schritte: ['Heißen Kakao ins Glas füllen.', 'Espresso direkt darauf laufen lassen.', 'Nach Wunsch Sahne obendrauf.'],
+    schichten: [{ c: C.kakao, h: .55, q: 'auslauf' }, { c: C.espresso, h: .2, q: 'auslauf' }], deko: ['sahne'],
+    zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', '1 Espresso aus dem Automaten', 'Sahne nach Wunsch'],
+    schritte: ['Profil „Warme Milch“ antippen und das Glas nur zu zwei Dritteln füllen.', 'Kakao einrühren.', 'Profil „Espresso“ antippen und direkt darauf laufen lassen.', 'Nach Wunsch Sahne obendrauf.'],
     wissen: 'Nicht umrühren, dann bleiben Kakao und Espresso schön in Schichten.' },
 
   { id: 'caffeamaretto', kat: 'kakao', name: 'Caffè Amaretto', alk: true,
     text: 'Kaffee mit 2 cl Amaretto und Sahne',
     glas: 'latte', heiss: true, mix: '#4A2A18',
     schichten: [{ c: C.kaffee, h: .66, q: 'auslauf' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
-    zutaten: ['1 Tasse Kaffee aus dem Vollautomaten', '2 cl Amaretto', 'Sahne'],
-    schritte: ['Kaffee ins Glas laufen lassen.', 'Amaretto dazugeben.', 'Mit leicht geschlagener Sahne servieren.'],
+    zutaten: ['Kaffee aus dem Automaten', '2 cl Amaretto', 'Sahne'],
+    schritte: ['Glas unter den Auslauf stellen und das Profil „Kaffee“ antippen.', '2 cl Amaretto dazugeben.', 'Mit Sahne servieren.'],
     wissen: 'Amaretto heißt auf Italienisch „das leicht Bittere“.' },
 
   { id: 'pharisaeer', kat: 'kakao', name: 'Pharisäer-Art', alk: true,
     text: 'Kaffee mit 2 cl Rum, Zucker und Sahnehaube',
     glas: 'latte', heiss: true, mix: '#402618',
     schichten: [{ c: C.kaffee, h: .64, q: 'auslauf' }, { c: C.rum, h: .1, q: 'flasche', f: 'rum' }], deko: ['sahne'],
-    zutaten: ['1 Tasse Kaffee', '1–2 TL Zucker', '2 cl Rum', 'Sahne'],
-    schritte: ['Zucker ins Glas geben und Kaffee darauf laufen lassen.', 'Rum dazugeben.', 'Eine dicke Sahnehaube obendrauf, nicht umrühren.', 'Durch die Sahne hindurch trinken.'],
+    zutaten: ['Kaffee aus dem Automaten', '1–2 TL Zucker', '2 cl Rum', 'Sahne'],
+    schritte: ['Zucker ins Glas geben.', 'Profil „Kaffee“ antippen.', '2 cl Rum dazugeben.', 'Eine dicke Sahnehaube obendrauf, nicht umrühren.', 'Durch die Sahne hindurch trinken.'],
     wissen: 'Von der Insel Nordstrand: Unter der Sahne versteckten die Leute den Rum vor dem strengen Pastor.' },
 
   { id: 'kaffee', kat: 'kakao', name: 'Kaffee & Espresso', alk: false,
     text: 'Auch als Cappuccino, frisch aus dem Automaten',
     glas: 'latte', heiss: true,
     schichten: [{ c: C.espresso, h: .28, q: 'auslauf' }, { c: C.milch, h: .34, q: 'auslauf' }, { c: C.schaum, h: .16, q: 'auslauf' }], deko: ['pulver'],
-    zutaten: ['Bohnen im Vollautomaten', 'Milch für Cappuccino', 'Zucker nach Geschmack'],
-    schritte: ['Glas oder Tasse unter den Auslauf stellen.', 'Kaffee, Espresso oder Cappuccino wählen.', 'Nach Geschmack zuckern.'],
+    zutaten: ['Kaffee, Espresso oder Cappuccino aus dem Automaten', 'Zucker nach Geschmack'],
+    schritte: ['Glas oder Tasse unter den Auslauf stellen.', 'Gewünschtes Profil antippen: „Kaffee“, „Espresso“ oder „Cappuccino“.', 'Nach Geschmack zuckern.'],
     wissen: 'Mit einem Schuss Amaretto wird aus dem Cappuccino ein schneller Dessert-Drink.' },
 
   { id: 'grog', kat: 'grog', name: 'Grog', alk: true,
     text: '4 cl Rum, heißes Wasser, Zucker und Zitrone',
     glas: 'henkel', heiss: true, mix: '#E8D6A6',
-    schichten: [{ c: C.wasserHeiss, h: .58, q: 'kelle' }, { c: C.rum, h: .18, q: 'flasche', f: 'rum' }], deko: ['zitrone'],
-    zutaten: ['4 cl Rum', '150 ml heißes Wasser', '1–2 TL Zucker', '1 Zitronenscheibe'],
-    schritte: ['Zucker ins Glas geben.', 'Mit heißem, nicht kochendem Wasser aufgießen und umrühren.', 'Rum dazugeben.', 'Mit Zitronenscheibe servieren.'],
+    schichten: [{ c: C.wasserHeiss, h: .58, q: 'auslauf' }, { c: C.rum, h: .18, q: 'flasche', f: 'rum' }], deko: ['zitrone'],
+    zutaten: ['Heißes Wasser aus dem Automaten', '4 cl Rum', '1–2 TL Zucker', '1 Zitronenscheibe'],
+    schritte: ['Zucker ins Glas geben.', 'Profil „Heißwasser“ antippen und das Glas gut halb füllen.', '4 cl Rum dazugeben und umrühren.', 'Zitronenscheibe dazu.'],
     wissen: 'Alte Seemannsregel: „Rum muss, Zucker kann, Wasser braucht nicht.“' },
 
   { id: 'hotgin', kat: 'grog', name: 'Hot Gin', alk: true,
     text: '4 cl Gin, heißes Wasser, Honig, Zitrone und Zimt',
     glas: 'henkel', heiss: true, mix: '#EBDDB4',
-    schichten: [{ c: C.wasserHeiss, h: .6, q: 'kelle' }, { c: C.gin, h: .16, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
-    zutaten: ['4 cl Gin', '150 ml heißes Wasser', '1 TL Honig', 'Spritzer Zitronensaft', '1 Zimtstange'],
-    schritte: ['Honig mit heißem Wasser im Glas verrühren.', 'Gin und Zitronensaft dazugeben.', 'Mit Zimtstange servieren.'],
+    schichten: [{ c: C.wasserHeiss, h: .6, q: 'auslauf' }, { c: C.gin, h: .16, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
+    zutaten: ['Heißes Wasser aus dem Automaten', '4 cl Gin', '1 TL Honig', 'Spritzer Zitronensaft', '1 Zimtstange'],
+    schritte: ['Honig ins Glas geben.', 'Profil „Heißwasser“ antippen und umrühren.', '4 cl Gin und einen Spritzer Zitrone dazugeben.', 'Mit Zimtstange servieren.'],
     wissen: 'Im Grunde ein Hot Toddy mit Gin statt Whisky.' },
 
   { id: 'heissezitrone', kat: 'grog', name: 'Heiße Zitrone', alk: false,
     text: 'Zitrone, Honig und heißes Wasser',
-    glas: 'henkel', heiss: true, schichten: [{ c: C.zitrone, h: .76, q: 'kelle' }], deko: ['zitrone'],
-    zutaten: ['Saft einer halben Zitrone', '1–2 TL Honig', '200 ml heißes Wasser'],
-    schritte: ['Zitronensaft und Honig ins Glas geben.', 'Mit heißem, nicht kochendem Wasser aufgießen.', 'Umrühren und mit Zitronenscheibe servieren.'],
+    glas: 'henkel', heiss: true, schichten: [{ c: C.zitrone, h: .76, q: 'auslauf' }], deko: ['zitrone'],
+    zutaten: ['Heißes Wasser aus dem Automaten', 'Saft einer halben Zitrone', '1–2 TL Honig'],
+    schritte: ['Zitronensaft und Honig ins Glas geben.', 'Profil „Heißwasser“ antippen.', 'Umrühren und mit Zitronenscheibe servieren.'],
     wissen: 'Wasser nur etwa 60 °C heiß machen, dann bleiben die feinen Aromen im Honig erhalten.' },
 
   { id: 'heisseorange', kat: 'grog', name: 'Heiße Orange', alk: false,
     text: 'Frisch gepresste Orange mit Honig und Zimt',
-    glas: 'henkel', heiss: true, schichten: [{ c: C.orange, h: .76, q: 'kelle' }], deko: ['zimt', 'orange'],
-    zutaten: ['Saft von 2 Orangen', '1 TL Honig', '1 Zimtstange', 'Etwas heißes Wasser'],
-    schritte: ['Orangen auspressen.', 'Saft mit Honig und Zimtstange langsam erwärmen.', 'Mit etwas heißem Wasser auffüllen.'],
+    glas: 'henkel', heiss: true, mix: '#F2A94A',
+    schichten: [{ c: C.orange, h: .46, q: 'flasche', f: 'saft' }, { c: C.wasserHeiss, h: .3, q: 'auslauf' }], deko: ['zimt', 'orange'],
+    zutaten: ['Saft von 2 Orangen', 'Heißes Wasser aus dem Automaten', '1 TL Honig', '1 Zimtstange'],
+    schritte: ['Orangen auspressen und den Saft ins Glas geben.', 'Honig dazugeben.', 'Mit Heißwasser aus dem Automaten auffüllen (Profil „Heißwasser“).', 'Umrühren, Zimtstange dazu.'],
     wissen: 'Der alkoholfreie Liebling, auch für Kinder.' },
 
   { id: 'spritz', kat: 'spritz', name: 'Aperol Spritz', alk: true,
@@ -702,6 +702,15 @@ function quelleSVG(s) {
       <ellipse cx="-30" cy="-1" rx="32" ry="5" fill="${s.c}"/>
       <path d="M2 -2 Q-2 30 -30 30 Q-58 30 -62 -2" fill="none" stroke="#9E978B" stroke-width="2"/></g>`;
   }
+  if (s.q === 'spender') {
+    return `<g><rect x="-62" y="-150" width="124" height="118" rx="20" fill="#B9B2A6"/>
+      <rect x="-62" y="-150" width="124" height="16" rx="8" fill="#D6D0C5"/>
+      <rect x="-20" y="-164" width="40" height="16" rx="6" fill="#8F887D"/>
+      <rect x="-48" y="-120" width="12" height="70" rx="6" fill="rgba(255,255,255,.35)"/>
+      <rect x="-9" y="-34" width="18" height="22" rx="4" fill="#8F887D"/>
+      <rect x="-5" y="-14" width="10" height="14" rx="3" fill="#6E685F"/>
+      <rect x="8" y="-40" width="30" height="8" rx="4" fill="#3A2A22"/></g>`;
+  }
   if (s.q === 'auslauf') {
     return `<g><rect x="-70" y="-74" width="140" height="56" rx="10" fill="#2E2420"/>
       <rect x="-70" y="-74" width="140" height="10" rx="5" fill="#3E322C"/>
@@ -770,9 +779,10 @@ async function einschenken(d) {
     const s = d.schichten[i];
     const rect = $('L' + i);
     quelle.innerHTML = quelleSVG(s);
+    const fest = s.q === 'auslauf' || s.q === 'spender';
     const ruhe = s.q === 'kelle' ? 0 : s.q === 'flasche' ? -112 : 0;
     const giessen = s.q === 'kelle' ? 40 : s.q === 'flasche' ? -58 : 0;
-    const dxStart = s.q === 'auslauf' ? 0 : -90;
+    const dxStart = fest ? 0 : -90;
 
     await tween(380, t => quelleSetzen(quelle, s, dxStart * (1 - t), ruhe, t), easeOut);
     await tween(320, t => quelleSetzen(quelle, s, 0, ruhe + (giessen - ruhe) * t, 1), easeIO);
