@@ -1,5 +1,5 @@
 // Speichert die App fürs Offline-Nutzen auf dem iPad
-const CACHE = 'gluehwein-v4';
+const CACHE = 'gluehwein-v5';
 const DATEIEN = ['./', 'index.html', 'monitor-karte.html', 'manifest.json', 'icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,8 +17,9 @@ self.addEventListener('activate', e => {
 // Schriften von Google werden beim ersten Laden mitgespeichert.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const eigen = new URL(e.request.url).origin === self.location.origin;
   e.respondWith(
-    fetch(e.request)
+    (eigen ? fetch(e.request.url, { cache: 'no-store' }) : fetch(e.request))
       .then(antwort => {
         const kopie = antwort.clone();
         caches.open(CACHE).then(c => c.put(e.request, kopie));

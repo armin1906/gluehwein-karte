@@ -195,6 +195,9 @@
   .infos ol li::marker { color: var(--gold); font-weight: 700; }
   .infos p.wissen { font-size: 21px; line-height: 1.5; color: var(--leise); font-style: italic; }
   #anleitung[hidden] { display: none; }
+  #szene { cursor: pointer; }
+  #version { position: fixed; right: calc(14px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 14px; color: rgba(205,185,166,.45); pointer-events: none; z-index: 20; }
+  #fehler { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; padding: 14px 18px; border-radius: 14px; background: #B3242F; color: #fff; font-size: 18px; line-height: 1.4; }
   #anleitung { animation: rein .45s ease both; }
   .infos .tipp { font-size: 21px; color: var(--leise); margin-top: 26px; font-style: italic; }
   #bestellen:disabled { opacity: .45; }
@@ -321,9 +324,26 @@
   </div>
 </div>
 
+<div id="version" aria-hidden="true"></div>
+
 <div id="zufall"><p>Heute für dich:</p><div class="name" id="zufallName"></div></div>
 
 <script>
+/* Fehler sichtbar machen (zur Fehlersuche auf dem iPad) */
+const APP_VERSION = '5';
+function fehlerZeigen(text) {
+  let el = document.getElementById('fehler');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fehler';
+    el.addEventListener('click', () => el.remove());
+    document.body.appendChild(el);
+  }
+  el.textContent = 'Fehler (Version ' + APP_VERSION + '): ' + text;
+}
+window.addEventListener('error', e => fehlerZeigen(e.message + ' (Zeile ' + e.lineno + ')'));
+window.addEventListener('unhandledrejection', e => fehlerZeigen(String(e.reason)));
+
 /* ================= Getränke ================= */
 const C = {
   gwr: '#7E1528', gww: '#E0B354', rum: '#EDE6D8', amaretto: '#B5601E', gin: '#E4EDEF',
@@ -392,7 +412,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true, mix: C.kakao,
     schichten: [{ c: C.milch, h: .72, q: 'auslauf' }], deko: ['sahne', 'pulver'],
     zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', 'Sahne nach Wunsch'],
-    schritte: ['Glas unter den Auslauf stellen und das Profil „Warme Milch“ antippen.', 'Kakao einrühren, bis er sich gelöst hat.', 'Nach Wunsch Sahne obendrauf.'],
+    schritte: ['Glas unter den Auslauf stellen und im Profil „Weihnachten“ „Warme Milch“ antippen.', 'Kakao einrühren, bis er sich gelöst hat.', 'Nach Wunsch Sahne obendrauf.'],
     wissen: 'Ein Hauch Zimt im Kakao passt wunderbar zum Glühweinabend.' },
 
   { id: 'lumumba', kat: 'kakao', name: 'Lumumba', alk: true,
@@ -400,7 +420,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true, mix: '#77482E',
     schichten: [{ c: C.kakao, h: .62, q: 'auslauf' }, { c: C.rum, h: .12, q: 'flasche', f: 'rum' }], deko: ['sahne', 'pulver'],
     zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', '4 cl Rum', 'Sahne'],
-    schritte: ['Profil „Warme Milch“ antippen und Kakao einrühren.', '4 cl Rum dazugeben und umrühren.', 'Mit einer Sahnehaube servieren.'],
+    schritte: ['Im Profil „Weihnachten“ „Warme Milch“ antippen und Kakao einrühren.', '4 cl Rum dazugeben und umrühren.', 'Mit einer Sahnehaube servieren.'],
     wissen: 'Ein Klassiker aus der Skihütte. Wärmt von innen nach dem Spaziergang durch die Kälte.' },
 
   { id: 'kakaoamaretto', kat: 'kakao', name: 'Kakao Amaretto', alk: true,
@@ -408,7 +428,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true, mix: '#7A4526',
     schichten: [{ c: C.kakao, h: .66, q: 'auslauf' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
     zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', '2 cl Amaretto', 'Sahne nach Wunsch'],
-    schritte: ['Profil „Warme Milch“ antippen und Kakao einrühren.', '2 cl Amaretto dazugeben.', 'Nach Wunsch Sahne obendrauf.'],
+    schritte: ['Im Profil „Weihnachten“ „Warme Milch“ antippen und Kakao einrühren.', '2 cl Amaretto dazugeben.', 'Nach Wunsch Sahne obendrauf.'],
     wissen: 'Schokolade und Mandel: schmeckt wie ein Stück Weihnachtsgebäck.' },
 
   { id: 'mocca', kat: 'kakao', name: 'Mocca', alk: false,
@@ -416,7 +436,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true,
     schichten: [{ c: C.kakao, h: .55, q: 'auslauf' }, { c: C.espresso, h: .2, q: 'auslauf' }], deko: ['sahne'],
     zutaten: ['Warme Milch aus dem Automaten', '2–3 TL Kakao', '1 Espresso aus dem Automaten', 'Sahne nach Wunsch'],
-    schritte: ['Profil „Warme Milch“ antippen und das Glas nur zu zwei Dritteln füllen.', 'Kakao einrühren.', 'Profil „Espresso“ antippen und direkt darauf laufen lassen.', 'Nach Wunsch Sahne obendrauf.'],
+    schritte: ['Im Profil „Weihnachten“ „Warme Milch“ antippen und das Glas nur zu zwei Dritteln füllen.', 'Kakao einrühren.', 'Im Profil „Weihnachten“ „Espresso“ antippen und direkt darauf laufen lassen.', 'Nach Wunsch Sahne obendrauf.'],
     wissen: 'Nicht umrühren, dann bleiben Kakao und Espresso schön in Schichten.' },
 
   { id: 'caffeamaretto', kat: 'kakao', name: 'Caffè Amaretto', alk: true,
@@ -424,7 +444,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true, mix: '#4A2A18',
     schichten: [{ c: C.kaffee, h: .66, q: 'auslauf' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
     zutaten: ['Kaffee aus dem Automaten', '2 cl Amaretto', 'Sahne'],
-    schritte: ['Glas unter den Auslauf stellen und das Profil „Kaffee“ antippen.', '2 cl Amaretto dazugeben.', 'Mit Sahne servieren.'],
+    schritte: ['Glas unter den Auslauf stellen und im Profil „Weihnachten“ „Kaffee“ antippen.', '2 cl Amaretto dazugeben.', 'Mit Sahne servieren.'],
     wissen: 'Amaretto heißt auf Italienisch „das leicht Bittere“.' },
 
   { id: 'pharisaeer', kat: 'kakao', name: 'Pharisäer-Art', alk: true,
@@ -432,7 +452,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true, mix: '#402618',
     schichten: [{ c: C.kaffee, h: .64, q: 'auslauf' }, { c: C.rum, h: .1, q: 'flasche', f: 'rum' }], deko: ['sahne'],
     zutaten: ['Kaffee aus dem Automaten', '1–2 TL Zucker', '2 cl Rum', 'Sahne'],
-    schritte: ['Zucker ins Glas geben.', 'Profil „Kaffee“ antippen.', '2 cl Rum dazugeben.', 'Eine dicke Sahnehaube obendrauf, nicht umrühren.', 'Durch die Sahne hindurch trinken.'],
+    schritte: ['Zucker ins Glas geben.', 'Im Profil „Weihnachten“ „Kaffee“ antippen.', '2 cl Rum dazugeben.', 'Eine dicke Sahnehaube obendrauf, nicht umrühren.', 'Durch die Sahne hindurch trinken.'],
     wissen: 'Von der Insel Nordstrand: Unter der Sahne versteckten die Leute den Rum vor dem strengen Pastor.' },
 
   { id: 'kaffee', kat: 'kakao', name: 'Kaffee & Espresso', alk: false,
@@ -440,7 +460,7 @@ const GETRAENKE = [
     glas: 'latte', heiss: true,
     schichten: [{ c: C.espresso, h: .28, q: 'auslauf' }, { c: C.milch, h: .34, q: 'auslauf' }, { c: C.schaum, h: .16, q: 'auslauf' }], deko: ['pulver'],
     zutaten: ['Kaffee, Espresso oder Cappuccino aus dem Automaten', 'Zucker nach Geschmack'],
-    schritte: ['Glas oder Tasse unter den Auslauf stellen.', 'Gewünschtes Profil antippen: „Kaffee“, „Espresso“ oder „Cappuccino“.', 'Nach Geschmack zuckern.'],
+    schritte: ['Glas oder Tasse unter den Auslauf stellen.', 'Im Profil „Weihnachten“ „Kaffee“, „Espresso“ oder „Cappuccino“ antippen.', 'Nach Geschmack zuckern.'],
     wissen: 'Mit einem Schuss Amaretto wird aus dem Cappuccino ein schneller Dessert-Drink.' },
 
   { id: 'grog', kat: 'grog', name: 'Grog', alk: true,
@@ -448,7 +468,7 @@ const GETRAENKE = [
     glas: 'henkel', heiss: true, mix: '#E8D6A6',
     schichten: [{ c: C.wasserHeiss, h: .58, q: 'auslauf' }, { c: C.rum, h: .18, q: 'flasche', f: 'rum' }], deko: ['zitrone'],
     zutaten: ['Heißes Wasser aus dem Automaten', '4 cl Rum', '1–2 TL Zucker', '1 Zitronenscheibe'],
-    schritte: ['Zucker ins Glas geben.', 'Profil „Heißwasser“ antippen und das Glas gut halb füllen.', '4 cl Rum dazugeben und umrühren.', 'Zitronenscheibe dazu.'],
+    schritte: ['Zucker ins Glas geben.', 'Im Profil „Weihnachten“ „Heißwasser“ antippen und das Glas gut halb füllen.', '4 cl Rum dazugeben und umrühren.', 'Zitronenscheibe dazu.'],
     wissen: 'Alte Seemannsregel: „Rum muss, Zucker kann, Wasser braucht nicht.“' },
 
   { id: 'hotgin', kat: 'grog', name: 'Hot Gin', alk: true,
@@ -456,14 +476,14 @@ const GETRAENKE = [
     glas: 'henkel', heiss: true, mix: '#EBDDB4',
     schichten: [{ c: C.wasserHeiss, h: .6, q: 'auslauf' }, { c: C.gin, h: .16, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
     zutaten: ['Heißes Wasser aus dem Automaten', '4 cl Gin', '1 TL Honig', 'Spritzer Zitronensaft', '1 Zimtstange'],
-    schritte: ['Honig ins Glas geben.', 'Profil „Heißwasser“ antippen und umrühren.', '4 cl Gin und einen Spritzer Zitrone dazugeben.', 'Mit Zimtstange servieren.'],
+    schritte: ['Honig ins Glas geben.', 'Im Profil „Weihnachten“ „Heißwasser“ antippen und umrühren.', '4 cl Gin und einen Spritzer Zitrone dazugeben.', 'Mit Zimtstange servieren.'],
     wissen: 'Im Grunde ein Hot Toddy mit Gin statt Whisky.' },
 
   { id: 'heissezitrone', kat: 'grog', name: 'Heiße Zitrone', alk: false,
     text: 'Zitrone, Honig und heißes Wasser',
     glas: 'henkel', heiss: true, schichten: [{ c: C.zitrone, h: .76, q: 'auslauf' }], deko: ['zitrone'],
     zutaten: ['Heißes Wasser aus dem Automaten', 'Saft einer halben Zitrone', '1–2 TL Honig'],
-    schritte: ['Zitronensaft und Honig ins Glas geben.', 'Profil „Heißwasser“ antippen.', 'Umrühren und mit Zitronenscheibe servieren.'],
+    schritte: ['Zitronensaft und Honig ins Glas geben.', 'Im Profil „Weihnachten“ „Heißwasser“ antippen.', 'Umrühren und mit Zitronenscheibe servieren.'],
     wissen: 'Wasser nur etwa 60 °C heiß machen, dann bleiben die feinen Aromen im Honig erhalten.' },
 
   { id: 'heisseorange', kat: 'grog', name: 'Heiße Orange', alk: false,
@@ -471,7 +491,7 @@ const GETRAENKE = [
     glas: 'henkel', heiss: true, mix: '#F2A94A',
     schichten: [{ c: C.orange, h: .46, q: 'flasche', f: 'saft' }, { c: C.wasserHeiss, h: .3, q: 'auslauf' }], deko: ['zimt', 'orange'],
     zutaten: ['Saft von 2 Orangen', 'Heißes Wasser aus dem Automaten', '1 TL Honig', '1 Zimtstange'],
-    schritte: ['Orangen auspressen und den Saft ins Glas geben.', 'Honig dazugeben.', 'Mit Heißwasser aus dem Automaten auffüllen (Profil „Heißwasser“).', 'Umrühren, Zimtstange dazu.'],
+    schritte: ['Orangen auspressen und den Saft ins Glas geben.', 'Honig dazugeben.', 'Mit Heißwasser aus dem Automaten auffüllen: im Profil „Weihnachten“ „Heißwasser“ antippen.', 'Umrühren, Zimtstange dazu.'],
     wissen: 'Der alkoholfreie Liebling, auch für Kinder.' },
 
   { id: 'spritz', kat: 'spritz', name: 'Aperol Spritz', alk: true,
@@ -899,19 +919,26 @@ function detailOeffnen(id) {
   $('detail').classList.add('on');
 }
 
+let bestellLaeuft = false;
 async function bestellen() {
-  if (!aktuell) return;
+  if (!aktuell || bestellLaeuft) return;
+  bestellLaeuft = true;
   const knopf = $('bestellen');
   knopf.disabled = true;
+  try {
   const tipp = $('tipp');
   if (tipp) tipp.textContent = 'Wird eingeschenkt …';
   const fertig = await einschenken(aktuell);
-  if (!fertig || !$('detail').classList.contains('on')) return;
+  if (!fertig || !$('detail').classList.contains('on')) { if (tipp) tipp.textContent = ''; return; }
   await new Promise(r => setTimeout(r, leise ? 150 : 600));
   if (!$('detail').classList.contains('on')) return;
   if (tipp) tipp.textContent = '';
   $('hinweis').classList.add('on');
   $('zurAnleitung').focus();
+  } finally {
+    bestellLaeuft = false;
+    knopf.disabled = false;
+  }
 }
 
 function anleitungZeigen() {
@@ -995,6 +1022,8 @@ $('liste').addEventListener('click', e => {
 });
 $('zurueck').addEventListener('click', detailSchliessen);
 $('bestellen').addEventListener('click', bestellen);
+$('szene').addEventListener('click', bestellen);
+$('version').textContent = 'Version ' + APP_VERSION;
 $('zurAnleitung').addEventListener('click', anleitungZeigen);
 $('ueberrasch').addEventListener('click', () => { wachHalten(); ueberrasch(); });
 document.addEventListener('keydown', e => {
@@ -1011,7 +1040,7 @@ schnee();
 
 /* Offline-Speicher (nur auf dem eigenen Webspace) */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }
 </script>
 </body>
