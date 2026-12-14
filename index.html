@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glühwein-Abend</title>
+<meta name="claude:search" content="Interaktive Getränkekarte für einen Glühweinabend, gemacht fürs Tablet. Man wählt Glühwein, Kakao, Kaffee, Grog oder kalte Getränke und sieht, wie das Getränk animiert eingeschenkt wird, dazu Zutaten und Rezept. Dunkelrote Weihnachtsmarkt-Optik mit gotischer Schrift und Schneefall.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glühwein">
+<meta name="theme-color" content="#22080F">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nacht: #22080F;
+    --wein: #4A1020;
+    --gold: #F0C063;
+    --schnee: #F4F1EC;
+    --tanne: #7FB394;
+    --leise: #CDB9A6;
+    --gotisch: "Grenze Gotisch", "Old English Text MT", Georgia, serif;
+    --glow: rgba(240,138,36,.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    background: var(--nacht);
+    color: var(--schnee);
+    font-family: "Alegreya Sans", "Avenir Next", "Segoe UI", sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 70%, var(--glow), transparent 70%),
+      radial-gradient(ellipse 80% 80% at 75% 30%, rgba(74,16,32,.8), transparent 75%),
+      var(--nacht);
+  }
+  .screen.on { display: flex; }
+
+  .btn {
+    min-height: 56px;
+    padding: 0 34px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--gold);
+    color: var(--nacht);
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .12s ease;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.leer {
+    background: transparent;
+    color: var(--gold);
+    box-shadow: inset 0 0 0 2px rgba(240,192,99,.5);
+  }
+  .btn svg { width: 24px; height: 24px; }
+
+  /* ---------- Startseite ---------- */
+  #start {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .strich { margin-left: -.14em; }
+  #schnee { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #start h1 {
+    font-family: var(--gotisch);
+    font-weight: 700;
+    font-size: clamp(84px, 12vw, 168px);
+    line-height: .85;
+    text-shadow: 0 0 50px rgba(240,192,99,.3);
+    position: relative;
+  }
+  #start .tasse { height: min(38vh, 380px); position: relative; margin: 4px 0 22px; }
+
+  /* ---------- Karte ---------- */
+  #karte { flex-direction: column; }
+  header {
+    display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+    padding: 18px 32px 14px;
+  }
+  .logo {
+    font-family: var(--gotisch);
+    font-size: 36px;
+    color: var(--gold);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  nav { display: flex; gap: 6px; order: 3; width: 100%; overflow-x: auto; }
+  nav button {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 20px;
+    white-space: nowrap;
+    color: var(--leise);
+    transition: background .2s, color .2s;
+  }
+  nav button[aria-selected="true"] { background: rgba(240,192,99,.16); color: var(--gold); font-weight: 700; }
+  header .btn { margin-left: auto; font-size: 19px; min-height: 48px; padding: 0 20px; white-space: nowrap; }
+
+  .liste {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 32px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 18px;
+    align-content: start;
+  }
+  .kachel {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    column-gap: 14px;
+    align-items: center;
+    text-align: left;
+    min-height: 176px;
+    padding: 10px 20px 10px 6px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 60px 75%, var(--farbe), transparent 62%),
+      rgba(255,255,255,.035);
+    box-shadow: inset 0 0 0 1px rgba(240,192,99,.13);
+    transition: transform .14s ease;
+    animation: rein .35s ease both;
+  }
+  .kachel:active { transform: scale(.97); }
+  @keyframes rein { from { opacity: 0; transform: translateY(10px); } }
+  .kachel svg { width: 110px; height: 150px; }
+  .kachel .n { font-size: 26px; font-weight: 700; line-height: 1.15; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .kachel .t { font-size: 19px; line-height: 1.3; color: var(--leise); margin-top: 4px; }
+  .null {
+    font-size: 16px; font-weight: 700;
+    color: var(--tanne);
+    box-shadow: inset 0 0 0 2px var(--tanne);
+    border-radius: 6px;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+
+  /* ---------- Detail ---------- */
+  #detail {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .3s ease, visibility 0s .3s;
+  }
+  #detail.on { visibility: visible; opacity: 1; transition: opacity .3s ease; }
+  .buehne {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px;
+    padding: 24px 0;
+    min-height: 0;
+  }
+  .buehne svg { height: min(76vh, 720px); width: auto; max-width: 100%; overflow: visible; }
+  .zurueck { position: absolute; top: calc(18px + env(safe-area-inset-top)); left: calc(24px + env(safe-area-inset-left)); z-index: 2; }
+  .infos {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 104px 56px 48px 8px;
+    max-width: 660px;
+  }
+  .infos h2 {
+    font-family: var(--gotisch);
+    font-weight: 700;
+    font-size: 74px;
+    line-height: .95;
+    color: var(--gold);
+  }
+  .infos .unter { font-size: 25px; color: var(--leise); margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .infos h3 { font-size: 23px; color: var(--gold); margin: 30px 0 8px; }
+  .infos ul, .infos ol { font-size: 22px; line-height: 1.5; padding-left: 26px; }
+  .infos li { padding-left: 4px; }
+  .infos ul li::marker { color: var(--gold); }
+  .infos ol li::marker { color: var(--gold); font-weight: 700; }
+  .infos p.wissen { font-size: 21px; line-height: 1.5; color: var(--leise); font-style: italic; }
+
+  /* Szene */
+  .dampf path {
+    fill: none;
+    stroke: rgba(244,241,236,.35);
+    stroke-width: 8;
+    stroke-linecap: round;
+    animation: steigen 5s ease-in-out infinite;
+  }
+  .dampf path:nth-child(2) { animation-delay: -1.7s; }
+  .dampf path:nth-child(3) { animation-delay: -3.4s; }
+  @keyframes steigen {
+    0% { opacity: 0; transform: translateY(18px); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-36px); }
+  }
+  .dampf { transition: opacity 1.2s ease; }
+  .perlen circle { fill: rgba(255,255,255,.55); animation: perlen 2.4s linear infinite; }
+  @keyframes perlen {
+    from { transform: translateY(0); opacity: 0; }
+    15% { opacity: 1; }
+    to { transform: translateY(-200px); opacity: 0; }
+  }
+  .perlen { transition: opacity .8s; }
+
+  /* Überrasch mich */
+  #zufall {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 18px;
+    background: rgba(34,8,15,.94);
+    z-index: 10;
+    text-align: center;
+  }
+  #zufall.on { display: flex; }
+  #zufall p { font-size: 24px; color: var(--leise); }
+  #zufall .name { font-family: var(--gotisch); font-size: clamp(64px, 9vw, 110px); color: var(--gold); line-height: 1; min-height: 1.1em; }
+
+  @media (orientation: portrait) {
+    #detail { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .buehne { padding: 76px 0 8px; gap: 12px; }
+    .buehne svg { height: 34vh; }
+    .infos { padding: 8px 40px 40px; max-width: none; }
+    .infos h2 { font-size: 60px; }
+    header { flex-wrap: wrap; row-gap: 10px; }
+    .liste { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .liste { grid-template-columns: 1fr; padding: 10px 16px 32px; }
+    header { padding: 14px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dampf path, .perlen circle, .kachel { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Startseite -->
+<section class="screen on" id="start">
+  <canvas id="schnee" aria-hidden="true"></canvas>
+  <h1>Glühwein<span class="strich">-</span><br>abend</h1>
+  <div class="tasse" id="starttasse"></div>
+  <button class="btn" id="zurKarte">Zur Karte</button>
+</section>
+
+<!-- Karte -->
+<section class="screen" id="karte">
+  <header>
+    <div class="logo">Glühwein<span class="strich">-</span>abend</div>
+    <nav id="tabs" role="tablist"></nav>
+    <button class="btn leer" id="ueberrasch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/></svg>
+      Überrasch mich
+    </button>
+  </header>
+  <div class="liste" id="liste"></div>
+</section>
+
+<!-- Detail -->
+<section class="screen" id="detail" aria-modal="true" role="dialog">
+  <button class="btn leer zurueck" id="zurueck">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    Zur Karte
+  </button>
+  <div class="buehne">
+    <div id="szene"></div>
+    <button class="btn leer" id="nochmal">Nochmal einschenken</button>
+  </div>
+  <div class="infos" id="infos"></div>
+</section>
+
+<div id="zufall"><p>Heute für dich:</p><div class="name" id="zufallName"></div></div>
+
+<script>
+/* ================= Getränke ================= */
+const C = {
+  gwr: '#7E1528', gww: '#E0B354', rum: '#EDE6D8', amaretto: '#B5601E', gin: '#E4EDEF',
+  kakao: '#6E4128', kaffee: '#3B2316', espresso: '#2C180E', milch: '#E6D3B8', schaum: '#FFF5E6',
+  wasserHeiss: '#EFE3C2', zitrone: '#F1E3A4', orange: '#F2A03A', bier: '#E8A637', krone: '#FFF4DA',
+  wasser: '#9FCFE4', aperol: '#F05A28', sekt: '#F3E3A0', tonic: '#EEF3F0', ginger: '#E9D28C', wodka: '#EEF2F2'
+};
+
+const KATEGORIEN = [
+  { id: 'gluehwein', name: 'Glühwein' },
+  { id: 'kakao', name: 'Kakao & Kaffee' },
+  { id: 'grog', name: 'Grog & Co.' },
+  { id: 'spritz', name: 'Spritz & Co.' },
+  { id: 'kalt', name: 'Kalt & Pur' }
+];
+
+const GETRAENKE = [
+  { id: 'roter', kat: 'gluehwein', name: 'Roter Glühwein', alk: true,
+    text: 'Rotwein mit Zimt, Nelke, Sternanis und Orange',
+    glas: 'henkel', heiss: true, schichten: [{ c: C.gwr, h: .78, q: 'kelle' }], deko: ['zimt', 'orange', 'anis'],
+    zutatenTitel: 'Zutaten für 1 Liter (etwa 5 Gläser)',
+    zutaten: ['1 l trockener Rotwein', '1 Bio-Orange', '2 Zimtstangen', '4 Nelken', '2 Sternanis', '3–4 EL Zucker oder Honig'],
+    schritte: ['Orange in Scheiben schneiden und ein paar Scheiben mit den Nelken spicken.', 'Alles zusammen in einen Topf geben.', 'Langsam erhitzen, aber nicht kochen lassen.', 'Etwa 30 Minuten bei kleiner Hitze ziehen lassen.', 'Gewürze herausnehmen und heiß ausschenken.'],
+    wissen: 'Nie kochen lassen: Ab etwa 78 °C verdampft der Alkohol, und der Wein wird bitter.' },
+
+  { id: 'weisser', kat: 'gluehwein', name: 'Weißer Glühwein', alk: true,
+    text: 'Weißwein mit Zitrone, Orange und Honig',
+    glas: 'henkel', heiss: true, schichten: [{ c: C.gww, h: .78, q: 'kelle' }], deko: ['zimt', 'zitrone'],
+    zutatenTitel: 'Zutaten für 1 Liter (etwa 5 Gläser)',
+    zutaten: ['1 l trockener Weißwein', '1 Bio-Zitrone', '1 Bio-Orange', '1 Zimtstange', '1 Sternanis', '3 EL Honig'],
+    schritte: ['Zitrone und Orange in Scheiben schneiden.', 'Wein, Früchte, Gewürze und Honig in den Topf geben.', 'Langsam erwärmen, nicht kochen.', '20–30 Minuten ziehen lassen und heiß servieren.'],
+    wissen: 'Am besten passt ein trockener, fruchtiger Weißwein wie Riesling oder Müller-Thurgau.' },
+
+  { id: 'schuss', kat: 'gluehwein', name: 'Glühwein mit Schuss', alk: true,
+    text: 'Roter Glühwein mit 2 cl weißem Rum',
+    glas: 'henkel', heiss: true, mix: '#8A2234',
+    schichten: [{ c: C.gwr, h: .68, q: 'kelle' }, { c: C.rum, h: .1, q: 'flasche', f: 'rum' }], deko: ['orange'],
+    zutaten: ['1 Glas roter Glühwein', '2 cl weißer Rum', '1 Orangenscheibe'],
+    schritte: ['Heißen Glühwein ins Glas füllen.', 'Rum dazugießen.', 'Mit einer Orangenscheibe servieren.'],
+    wissen: 'Der Klassiker auf jedem Weihnachtsmarkt. Den Rum erst ins Glas geben, nicht in den Topf.' },
+
+  { id: 'italiener', kat: 'gluehwein', name: 'Roter Italiener', alk: true,
+    text: 'Roter Glühwein mit 2 cl Amaretto',
+    glas: 'henkel', heiss: true, mix: '#87261F',
+    schichten: [{ c: C.gwr, h: .68, q: 'kelle' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['orange', 'anis'],
+    zutaten: ['1 Glas roter Glühwein', '2 cl Amaretto', '1 Orangenscheibe'],
+    schritte: ['Heißen Glühwein ins Glas füllen.', 'Amaretto dazugeben und kurz umrühren.', 'Mit Orangenscheibe servieren.'],
+    wissen: 'Die Mandelnote vom Amaretto macht den Glühwein runder und etwas süßer.' },
+
+  { id: 'engel', kat: 'gluehwein', name: 'Weißer Engel', alk: true,
+    text: 'Weißer Glühwein mit 2 cl Amaretto',
+    glas: 'henkel', heiss: true, mix: '#D89A45',
+    schichten: [{ c: C.gww, h: .68, q: 'kelle' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['zitrone'],
+    zutaten: ['1 Glas weißer Glühwein', '2 cl Amaretto', '1 Zitronenscheibe'],
+    schritte: ['Heißen weißen Glühwein ins Glas füllen.', 'Amaretto dazugießen.', 'Mit Zitronenscheibe servieren.'],
+    wissen: 'Schmeckt nach Mandel und Honig, fast wie flüssiges Marzipan.' },
+
+  { id: 'wintergin', kat: 'gluehwein', name: 'Winter-Gin', alk: true,
+    text: 'Weißer Glühwein mit 2 cl Gin und Zitronenzeste',
+    glas: 'henkel', heiss: true, mix: '#E2BE66',
+    schichten: [{ c: C.gww, h: .68, q: 'kelle' }, { c: C.gin, h: .1, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
+    zutaten: ['1 Glas weißer Glühwein', '2 cl Gin', 'Etwas Zitronenschale'],
+    schritte: ['Heißen weißen Glühwein ins Glas füllen.', 'Gin dazugeben.', 'Ein Stück Zitronenschale über dem Glas ausdrücken und hineingeben.'],
+    wissen: 'Die Wacholdernote vom Gin passt gut zu Zimt und Zitrone.' },
+
+  { id: 'kakao', kat: 'kakao', name: 'Heißer Kakao', alk: false,
+    text: 'Mit Milch, auf Wunsch mit Sahne',
+    glas: 'latte', heiss: true, schichten: [{ c: C.kakao, h: .72, q: 'kelle' }], deko: ['sahne', 'pulver'],
+    zutaten: ['250 ml Milch', '2–3 TL Kakaopulver', 'Zucker nach Geschmack', 'Sahne nach Wunsch'],
+    schritte: ['Milch langsam erhitzen, nicht kochen.', 'Kakao und Zucker einrühren, bis alles gelöst ist.', 'Ins Glas füllen und mit Sahne krönen.'],
+    wissen: 'Ein Hauch Zimt im Kakao passt wunderbar zum Glühweinabend.' },
+
+  { id: 'lumumba', kat: 'kakao', name: 'Lumumba', alk: true,
+    text: 'Kakao mit 4 cl Rum und Sahnehaube',
+    glas: 'latte', heiss: true, mix: '#77482E',
+    schichten: [{ c: C.kakao, h: .62, q: 'kelle' }, { c: C.rum, h: .12, q: 'flasche', f: 'rum' }], deko: ['sahne', 'pulver'],
+    zutaten: ['1 Glas heißer Kakao', '4 cl Rum', 'Sahne'],
+    schritte: ['Heißen Kakao ins Glas füllen.', 'Rum dazugießen und umrühren.', 'Mit einer Sahnehaube servieren.'],
+    wissen: 'Ein Klassiker aus der Skihütte. Wärmt von innen nach dem Spaziergang durch die Kälte.' },
+
+  { id: 'kakaoamaretto', kat: 'kakao', name: 'Kakao Amaretto', alk: true,
+    text: 'Kakao mit 2 cl Amaretto',
+    glas: 'latte', heiss: true, mix: '#7A4526',
+    schichten: [{ c: C.kakao, h: .66, q: 'kelle' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
+    zutaten: ['1 Glas heißer Kakao', '2 cl Amaretto', 'Sahne nach Wunsch'],
+    schritte: ['Heißen Kakao ins Glas füllen.', 'Amaretto einrühren.', 'Nach Wunsch mit Sahne servieren.'],
+    wissen: 'Schokolade und Mandel: schmeckt wie ein Stück Weihnachtsgebäck.' },
+
+  { id: 'mocca', kat: 'kakao', name: 'Mocca', alk: false,
+    text: 'Kakao mit einem Espresso',
+    glas: 'latte', heiss: true,
+    schichten: [{ c: C.kakao, h: .55, q: 'kelle' }, { c: C.espresso, h: .2, q: 'auslauf' }], deko: ['sahne'],
+    zutaten: ['200 ml heißer Kakao', '1 Espresso aus dem Vollautomaten', 'Sahne nach Wunsch'],
+    schritte: ['Heißen Kakao ins Glas füllen.', 'Espresso direkt darauf laufen lassen.', 'Nach Wunsch Sahne obendrauf.'],
+    wissen: 'Nicht umrühren, dann bleiben Kakao und Espresso schön in Schichten.' },
+
+  { id: 'caffeamaretto', kat: 'kakao', name: 'Caffè Amaretto', alk: true,
+    text: 'Kaffee mit 2 cl Amaretto und Sahne',
+    glas: 'latte', heiss: true, mix: '#4A2A18',
+    schichten: [{ c: C.kaffee, h: .66, q: 'auslauf' }, { c: C.amaretto, h: .1, q: 'flasche', f: 'amaretto' }], deko: ['sahne'],
+    zutaten: ['1 Tasse Kaffee aus dem Vollautomaten', '2 cl Amaretto', 'Sahne'],
+    schritte: ['Kaffee ins Glas laufen lassen.', 'Amaretto dazugeben.', 'Mit leicht geschlagener Sahne servieren.'],
+    wissen: 'Amaretto heißt auf Italienisch „das leicht Bittere“.' },
+
+  { id: 'pharisaeer', kat: 'kakao', name: 'Pharisäer-Art', alk: true,
+    text: 'Kaffee mit 2 cl Rum, Zucker und Sahnehaube',
+    glas: 'latte', heiss: true, mix: '#402618',
+    schichten: [{ c: C.kaffee, h: .64, q: 'auslauf' }, { c: C.rum, h: .1, q: 'flasche', f: 'rum' }], deko: ['sahne'],
+    zutaten: ['1 Tasse Kaffee', '1–2 TL Zucker', '2 cl Rum', 'Sahne'],
+    schritte: ['Zucker ins Glas geben und Kaffee darauf laufen lassen.', 'Rum dazugeben.', 'Eine dicke Sahnehaube obendrauf, nicht umrühren.', 'Durch die Sahne hindurch trinken.'],
+    wissen: 'Von der Insel Nordstrand: Unter der Sahne versteckten die Leute den Rum vor dem strengen Pastor.' },
+
+  { id: 'kaffee', kat: 'kakao', name: 'Kaffee & Espresso', alk: false,
+    text: 'Auch als Cappuccino, frisch aus dem Automaten',
+    glas: 'latte', heiss: true,
+    schichten: [{ c: C.espresso, h: .28, q: 'auslauf' }, { c: C.milch, h: .34, q: 'auslauf' }, { c: C.schaum, h: .16, q: 'auslauf' }], deko: ['pulver'],
+    zutaten: ['Bohnen im Vollautomaten', 'Milch für Cappuccino', 'Zucker nach Geschmack'],
+    schritte: ['Glas oder Tasse unter den Auslauf stellen.', 'Kaffee, Espresso oder Cappuccino wählen.', 'Nach Geschmack zuckern.'],
+    wissen: 'Mit einem Schuss Amaretto wird aus dem Cappuccino ein schneller Dessert-Drink.' },
+
+  { id: 'grog', kat: 'grog', name: 'Grog', alk: true,
+    text: '4 cl Rum, heißes Wasser, Zucker und Zitrone',
+    glas: 'henkel', heiss: true, mix: '#E8D6A6',
+    schichten: [{ c: C.wasserHeiss, h: .58, q: 'kelle' }, { c: C.rum, h: .18, q: 'flasche', f: 'rum' }], deko: ['zitrone'],
+    zutaten: ['4 cl Rum', '150 ml heißes Wasser', '1–2 TL Zucker', '1 Zitronenscheibe'],
+    schritte: ['Zucker ins Glas geben.', 'Mit heißem, nicht kochendem Wasser aufgießen und umrühren.', 'Rum dazugeben.', 'Mit Zitronenscheibe servieren.'],
+    wissen: 'Alte Seemannsregel: „Rum muss, Zucker kann, Wasser braucht nicht.“' },
+
+  { id: 'hotgin', kat: 'grog', name: 'Hot Gin', alk: true,
+    text: '4 cl Gin, heißes Wasser, Honig, Zitrone und Zimt',
+    glas: 'henkel', heiss: true, mix: '#EBDDB4',
+    schichten: [{ c: C.wasserHeiss, h: .6, q: 'kelle' }, { c: C.gin, h: .16, q: 'flasche', f: 'gin' }], deko: ['zimt', 'zitrone'],
+    zutaten: ['4 cl Gin', '150 ml heißes Wasser', '1 TL Honig', 'Spritzer Zitronensaft', '1 Zimtstange'],
+    schritte: ['Honig mit heißem Wasser im Glas verrühren.', 'Gin und Zitronensaft dazugeben.', 'Mit Zimtstange servieren.'],
+    wissen: 'Im Grunde ein Hot Toddy mit Gin statt Whisky.' },
+
+  { id: 'heissezitrone', kat: 'grog', name: 'Heiße Zitrone', alk: false,
+    text: 'Zitrone, Honig und heißes Wasser',
+    glas: 'henkel', heiss: true, schichten: [{ c: C.zitrone, h: .76, q: 'kelle' }], deko: ['zitrone'],
+    zutaten: ['Saft einer halben Zitrone', '1–2 TL Honig', '200 ml heißes Wasser'],
+    schritte: ['Zitronensaft und Honig ins Glas geben.', 'Mit heißem, nicht kochendem Wasser aufgießen.', 'Umrühren und mit Zitronenscheibe servieren.'],
+    wissen: 'Wasser nur etwa 60 °C heiß machen, dann bleiben die feinen Aromen im Honig erhalten.' },
+
+  { id: 'heisseorange', kat: 'grog', name: 'Heiße Orange', alk: false,
+    text: 'Frisch gepresste Orange mit Honig und Zimt',
+    glas: 'henkel', heiss: true, schichten: [{ c: C.orange, h: .76, q: 'kelle' }], deko: ['zimt', 'orange'],
+    zutaten: ['Saft von 2 Orangen', '1 TL Honig', '1 Zimtstange', 'Etwas heißes Wasser'],
+    schritte: ['Orangen auspressen.', 'Saft mit Honig und Zimtstange langsam erwärmen.', 'Mit etwas heißem Wasser auffüllen.'],
+    wissen: 'Der alkoholfreie Liebling, auch für Kinder.' },
+
+  { id: 'spritz', kat: 'spritz', name: 'Aperol Spritz', alk: true,
+    text: 'Aperol, Sekt, ein Spritzer Wasser und Orange',
+    glas: 'wein', perlen: true, mix: '#F2703A',
+    schichten: [{ c: C.sekt, h: .4, q: 'flasche', f: 'sekt', a: .85 }, { c: C.aperol, h: .28, q: 'flasche', f: 'aperol' }, { c: C.wasser, h: .1, q: 'flasche', f: 'wasser', a: .6 }], deko: ['eis', 'orange'],
+    zutaten: ['9 cl Sekt', '6 cl Aperol', '3 cl Sprudel- oder Leitungswasser', '1 Orangenscheibe', 'Eis, falls vorhanden'],
+    schritte: ['Weinglas mit Eis füllen.', 'Erst Sekt, dann Aperol eingießen.', 'Mit einem Spritzer Wasser auffüllen.', 'Orangenscheibe dazu und kurz umrühren.'],
+    wissen: 'Merkregel 3-2-1: drei Teile Sekt, zwei Teile Aperol, ein Teil Wasser.' },
+
+  { id: 'gintonic', kat: 'spritz', name: 'Gin Tonic', alk: true,
+    text: 'Gin, Tonic und Zitrone',
+    glas: 'highball', perlen: true,
+    schichten: [{ c: C.gin, h: .18, q: 'flasche', f: 'gin', a: .55 }, { c: C.tonic, h: .6, q: 'flasche', f: 'tonic', a: .5 }], deko: ['eis', 'zitrone'],
+    zutaten: ['4 cl Gin', '150 ml Tonic', '1 Zitronenscheibe', 'Eis, falls vorhanden'],
+    schritte: ['Glas mit Eis füllen.', 'Gin hineingeben.', 'Tonic langsam am Löffel entlang aufgießen, damit die Kohlensäure bleibt.', 'Mit Zitronenscheibe servieren.'],
+    wissen: 'Tonic enthält Chinin, daher der leicht bittere Geschmack.' },
+
+  { id: 'moscowmule', kat: 'spritz', name: 'Moscow Mule', alk: true,
+    text: 'Wodka, Spicy Ginger und Zitrone',
+    glas: 'highball', perlen: true, mix: '#E7CF8E',
+    schichten: [{ c: C.wodka, h: .2, q: 'flasche', f: 'wodka', a: .6 }, { c: C.ginger, h: .58, q: 'flasche', f: 'ginger' }], deko: ['eis', 'zitrone'],
+    zutaten: ['5 cl Wodka', '150 ml Spicy Ginger', 'Saft einer halben Zitrone', '1 Zitronenscheibe', 'Eis, falls vorhanden'],
+    schritte: ['Glas mit Eis füllen.', 'Wodka und Zitronensaft hineingeben.', 'Mit Spicy Ginger auffüllen.', 'Kurz umrühren, Zitronenscheibe dazu.'],
+    wissen: 'Eigentlich gehört Limette hinein. Mit Zitrone schmeckt er etwas milder.' },
+
+  { id: 'ginmule', kat: 'spritz', name: 'Gin Mule', alk: true,
+    text: 'Gin, Spicy Ginger und Zitrone',
+    glas: 'highball', perlen: true, mix: '#E6D39A',
+    schichten: [{ c: C.gin, h: .18, q: 'flasche', f: 'gin', a: .55 }, { c: C.ginger, h: .6, q: 'flasche', f: 'ginger' }], deko: ['eis', 'zitrone'],
+    zutaten: ['4 cl Gin', '150 ml Spicy Ginger', 'Saft einer halben Zitrone', 'Eis, falls vorhanden'],
+    schritte: ['Glas mit Eis füllen.', 'Gin und Zitronensaft hineingeben.', 'Mit Spicy Ginger auffüllen und umrühren.'],
+    wissen: 'Der Moscow Mule mit Gin statt Wodka, etwas kräuteriger.' },
+
+  { id: 'amarettomule', kat: 'spritz', name: 'Amaretto Mule', alk: true,
+    text: 'Amaretto, Spicy Ginger und Zitrone',
+    glas: 'highball', perlen: true, mix: '#D9A55C',
+    schichten: [{ c: C.amaretto, h: .18, q: 'flasche', f: 'amaretto' }, { c: C.ginger, h: .6, q: 'flasche', f: 'ginger' }], deko: ['eis', 'zitrone'],
+    zutaten: ['4 cl Amaretto', '150 ml Spicy Ginger', 'Spritzer Zitronensaft', 'Eis, falls vorhanden'],
+    schritte: ['Glas mit Eis füllen.', 'Amaretto und Zitronensaft hineingeben.', 'Mit Spicy Ginger auffüllen.'],
+    wissen: 'Süße Mandel trifft scharfen Ingwer, schmeckt fast weihnachtlich.' },
+
+  { id: 'gingerzitrone', kat: 'spritz', name: 'Ginger Zitrone', alk: false,
+    text: 'Spicy Ginger mit Zitrone, ohne Alkohol',
+    glas: 'highball', perlen: true,
+    schichten: [{ c: C.ginger, h: .76, q: 'flasche', f: 'ginger' }], deko: ['eis', 'zitrone'],
+    zutaten: ['200 ml Spicy Ginger', 'Saft einer halben Zitrone', 'Eis, falls vorhanden'],
+    schritte: ['Glas mit Eis füllen.', 'Zitronensaft hineingeben.', 'Mit Spicy Ginger auffüllen.'],
+    wissen: 'Ganz schön scharf, auch ganz ohne Alkohol.' },
+
+  { id: 'pils', kat: 'kalt', name: 'Herrenhäuser Pils', alk: true,
+    text: '0,33 l, gut gekühlt',
+    glas: 'bier', perlen: true,
+    schichten: [{ c: C.bier, h: .72, q: 'flasche', f: 'bier' }, { c: C.krone, h: .14, q: 'flasche', f: 'bier' }], deko: [],
+    zutaten: ['1 Flasche Herrenhäuser Pils, 0,33 l'],
+    schritte: ['Glas leicht schräg halten.', 'Langsam einschenken und zum Schluss gerade stellen.', 'Mit schöner Schaumkrone servieren.'],
+    wissen: 'Ein Bier aus Hannover.' },
+
+  { id: 'sekt', kat: 'kalt', name: 'Sekt', alk: true,
+    text: 'Ein Glas, gut gekühlt',
+    glas: 'flute', perlen: true, schichten: [{ c: C.sekt, h: .84, q: 'flasche', f: 'sekt', a: .85 }], deko: [],
+    zutaten: ['0,1 l Sekt'], schritte: ['Sektglas leicht schräg halten.', 'Langsam einschenken.'],
+    wissen: 'Ein schmales Glas hält die Perlen länger.' },
+
+  { id: 'wasser', kat: 'kalt', name: 'Wasser', alk: false,
+    text: 'Klar und kalt',
+    glas: 'becher', schichten: [{ c: C.wasser, h: .75, q: 'flasche', f: 'wasser', a: .55 }], deko: [],
+    zutaten: ['Kaltes Wasser'],
+    schritte: ['Einschenken und genießen.'],
+    wissen: 'Zwischendurch ein Glas Wasser, und der Abend wird länger schön.' },
+
+  { id: 'shotamaretto', kat: 'kalt', name: 'Amaretto pur', alk: true,
+    text: '2 cl, pur oder auf Eis',
+    glas: 'shot', schichten: [{ c: C.amaretto, h: .85, q: 'flasche', f: 'amaretto' }], deko: [],
+    zutaten: ['2 cl Amaretto'], schritte: ['Ins Shotglas einschenken.'],
+    wissen: 'Schmeckt nach Mandel, wird aber meist aus Aprikosenkernen gemacht.' },
+
+  { id: 'shotgin', kat: 'kalt', name: 'Gin pur', alk: true,
+    text: '2 cl, kalt serviert',
+    glas: 'shot', schichten: [{ c: C.gin, h: .85, q: 'flasche', f: 'gin', a: .7 }], deko: [],
+    zutaten: ['2 cl Gin'], schritte: ['Ins Shotglas einschenken.'],
+    wissen: 'Wacholder muss drin sein, sonst darf er sich nicht Gin nennen.' },
+
+  { id: 'shotrum', kat: 'kalt', name: 'Weißer Rum pur', alk: true,
+    text: '2 cl, pur',
+    glas: 'shot', schichten: [{ c: C.rum, h: .85, q: 'flasche', f: 'rum', a: .7 }], deko: [],
+    zutaten: ['2 cl weißer Rum'], schritte: ['Ins Shotglas einschenken.'],
+    wissen: 'Weißer Rum wird aus Zuckerrohr gebrannt und reift kurz oder gar nicht im Fass.' },
+
+  { id: 'shotwodka', kat: 'kalt', name: 'Wodka pur', alk: true,
+    text: '2 cl, eiskalt',
+    glas: 'shot', schichten: [{ c: C.wodka, h: .85, q: 'flasche', f: 'wodka', a: .6 }], deko: [],
+    zutaten: ['2 cl Wodka'], schritte: ['Ins Shotglas einschenken.'],
+    wissen: 'Schmeckt am besten direkt aus dem Gefrierfach.' }
+];
+
+/* ================= Gläser ================= */
+const GLAESER = {
+  henkel: { body: 'M78 110 L90 332 Q92 352 114 352 L186 352 Q208 352 210 332 L222 110 Z',
+            innen: 'M85 114 L96 330 Q98 344 116 344 L184 344 Q202 344 204 330 L215 114 Z',
+            henkel: 'M216 160 C274 160 274 282 205 292', oben: 130, unten: 344, rand: 110 },
+  latte:  { body: 'M96 70 L101 340 Q102 354 116 354 L184 354 Q198 354 199 340 L204 70 Z',
+            innen: 'M102 74 L107 338 Q108 348 118 348 L182 348 Q192 348 193 338 L198 74 Z',
+            henkel: 'M202 124 C252 124 252 252 199 258', oben: 96, unten: 348, rand: 70 },
+  bier:   { body: 'M100 60 L110 340 Q111 354 126 354 L174 354 Q189 354 190 340 L200 60 Z',
+            innen: 'M106 64 L115 336 Q116 348 128 348 L172 348 Q184 348 185 336 L194 64 Z',
+            oben: 70, unten: 348, rand: 60 },
+  becher: { body: 'M86 170 L96 340 Q97 354 110 354 L190 354 Q203 354 204 340 L214 170 Z',
+            innen: 'M92 174 L102 336 Q103 346 112 346 L188 346 Q197 346 198 336 L208 174 Z',
+            oben: 190, unten: 346, rand: 170 },
+  shot:   { body: 'M116 240 L122 346 Q123 354 132 354 L168 354 Q177 354 178 346 L184 240 Z',
+            innen: 'M121 244 L127 330 Q128 336 134 336 L166 336 Q172 336 173 330 L179 244 Z',
+            oben: 254, unten: 336, rand: 240 },
+  wein:   { body: 'M84 90 Q80 226 150 252 Q220 226 216 90 Z',
+            innen: 'M90 96 Q88 220 150 244 Q212 220 210 96 Z',
+            fuss: 'M145 252 L145 334 Q145 340 104 346 L196 346 Q155 340 155 334 L155 252 Z',
+            oben: 112, unten: 244, rand: 90 },
+  flute:  { body: 'M122 56 L126 228 Q128 252 150 254 Q172 252 174 228 L178 56 Z',
+            innen: 'M128 60 L131 226 Q133 246 150 248 Q167 246 169 226 L172 60 Z',
+            fuss: 'M146 254 L146 334 Q146 340 112 346 L188 346 Q154 340 154 334 L154 254 Z',
+            oben: 74, unten: 248, rand: 56 },
+  highball: { body: 'M104 80 L108 340 Q108 354 122 354 L178 354 Q192 354 192 340 L196 80 Z',
+            innen: 'M110 84 L114 336 Q114 348 124 348 L176 348 Q186 348 186 336 L190 84 Z',
+            oben: 98, unten: 348, rand: 80 }
+};
+
+const FLASCHEN = {
+  rum:      { glas: '#D8D2C4', etikett: '#8C1C24', text: 'Rum' },
+  amaretto: { glas: '#7A2E0E', etikett: '#E9C46A', text: 'Amaretto', dunkel: true },
+  gin:      { glas: '#B8D4DA', etikett: '#24483F', text: 'Gin' },
+  bier:     { glas: '#4A2A10', etikett: '#F0C063', text: 'Pils', dunkel: true },
+  wasser:   { glas: '#A9D3E8', etikett: '#2C6E8F', text: 'Wasser' },
+  sekt:     { glas: '#2F4A2A', etikett: '#F0C063', text: 'Sekt', dunkel: true },
+  aperol:   { glas: '#E8DDD0', etikett: '#F05A28', text: 'Aperol' },
+  tonic:    { glas: '#CFE3DD', etikett: '#1F3B5A', text: 'Tonic' },
+  ginger:   { glas: '#D9C9A0', etikett: '#8A1E1E', text: 'Ginger' },
+  wodka:    { glas: '#E4ECEE', etikett: '#2A3550', text: 'Wodka' },
+  saft:     { glas: '#F6C77A', etikett: '#F08A24', text: 'O-Saft', dunkel: true }
+};
+
+const LIPPE = { x: 150, y: 14 };
+
+/* Füllhöhen in Pixeln */
+function hoehen(d) {
+  const g = GLAESER[d.glas];
+  const voll = g.unten - g.oben;
+  return d.schichten.map(s => s.h * voll);
+}
+
+/* Deko-Elemente; Position relativ zur Oberfläche (x = Mitte, y = Oberfläche) */
+function dekoSVG(art, ys) {
+  switch (art) {
+    case 'orange': return `<g transform="translate(128 ${ys})">
+        <ellipse rx="30" ry="9" fill="#F08A24"/><ellipse rx="24" ry="6.5" fill="#F8B64C"/>
+        <g stroke="#F08A24" stroke-width="1.4"><line x1="-22" x2="22"/><line y1="-6" y2="6"/><line x1="-15" y1="-5" x2="15" y2="5"/><line x1="-15" y1="5" x2="15" y2="-5"/></g></g>`;
+    case 'zitrone': return `<g transform="translate(176 ${ys - 1})">
+        <ellipse rx="24" ry="8" fill="#E9D23C"/><ellipse rx="19" ry="5.6" fill="#F6EC9A"/>
+        <g stroke="#E9D23C" stroke-width="1.2"><line x1="-17" x2="17"/><line y1="-5" y2="5"/></g></g>`;
+    case 'anis': return `<path transform="translate(160 ${ys - 2})" d="M0 -9 L3 -3 L9 -4 L5 1 L8 7 L2 5 L-2 10 L-3 4 L-9 4 L-5 -1 L-8 -7 L-2 -5 Z" fill="#5A2E1C"/>`;
+    case 'zimt': return `<g transform="translate(176 ${ys - 96}) rotate(14)">
+        <rect x="-9" y="0" width="18" height="168" rx="5" fill="#8A4A2A"/><rect x="-2" y="0" width="4" height="168" fill="#6B351C"/></g>`;
+    case 'sahne': return `<path transform="translate(150 ${ys + 6})" d="M-44 0 Q-52 -20 -30 -24 Q-30 -44 -8 -44 Q4 -60 20 -44 Q42 -46 34 -24 Q54 -18 44 0 Z" fill="#FFF8EC"/>`;
+    case 'eis': return `<g fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.6)" stroke-width="2">
+        <rect x="-16" y="-16" width="32" height="32" rx="6" transform="translate(132 ${ys + 26}) rotate(12)"/>
+        <rect x="-15" y="-15" width="30" height="30" rx="6" transform="translate(166 ${ys + 44}) rotate(-18)"/>
+        <rect x="-14" y="-14" width="28" height="28" rx="6" transform="translate(140 ${ys + 70}) rotate(30)"/></g>`;
+    case 'pulver': return `<g transform="translate(150 ${ys - 18})" fill="#6B3F26">
+        <circle cx="-14" cy="-6" r="2.2"/><circle cx="2" cy="-14" r="2"/><circle cx="14" cy="-4" r="2.4"/><circle cx="-4" cy="2" r="1.8"/><circle cx="22" cy="-14" r="1.6"/><circle cx="-24" cy="-14" r="1.7"/></g>`;
+  }
+  return '';
+}
+
+/* Ganze Szene als SVG. fertig = gefüllt ohne Animation */
+function szeneSVG(d, uid, fertig, mitDampf) {
+  const g = GLAESER[d.glas];
+  const hs = hoehen(d);
+  const gesamt = hs.reduce((a, b) => a + b, 0);
+  const ys = g.unten - gesamt;
+  let kum = 0;
+  const schichten = d.schichten.map((s, i) => {
+    const y = g.unten - kum - hs[i];
+    kum += hs[i];
+    const farbe = fertig && d.mix ? d.mix : s.c;
+    const h = fertig ? hs[i] : 0;
+    const yy = fertig ? y : g.unten - (kum - hs[i]);
+    return `<rect id="${uid}-L${i}" x="0" width="300" y="${yy}" height="${h + (fertig ? .5 : 0)}" fill="${farbe}" fill-opacity="${s.a || 1}"/>`;
+  }).join('');
+  const deko = d.deko || [];
+  const sicht = fertig ? '' : ' style="opacity:0"';
+  const zimt = deko.includes('zimt') ? `<g id="${uid}-D-zimt"${sicht}>${dekoSVG('zimt', ys)}</g>` : '';
+  const oben = deko.filter(x => x !== 'zimt').map(x => `<g id="${uid}-D-${x}"${sicht}>${dekoSVG(x, ys)}</g>`).join('');
+  const dampf = d.heiss ? `<g class="dampf" id="${uid}-dampf" style="opacity:${fertig && mitDampf ? 1 : 0}">
+      <path d="M126 ${g.rand - 14} C108 ${g.rand - 40} 144 ${g.rand - 58} 126 ${g.rand - 90}"/>
+      <path d="M152 ${g.rand - 20} C134 ${g.rand - 48} 170 ${g.rand - 66} 152 ${g.rand - 102}"/>
+      <path d="M178 ${g.rand - 14} C160 ${g.rand - 40} 196 ${g.rand - 58} 178 ${g.rand - 88}"/></g>` : '';
+  let perlen = '';
+  if (d.perlen) {
+    let c = '';
+    for (let i = 0; i < 14; i++) {
+      const x = 120 + Math.random() * 60, y = g.unten - Math.random() * 30, r = 1.5 + Math.random() * 2;
+      c += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" style="animation-delay:${(-Math.random() * 2.4).toFixed(2)}s"/>`;
+    }
+    perlen = `<g class="perlen" id="${uid}-perlen" style="opacity:${fertig ? 1 : 0}">${c}</g>`;
+  }
+  const henkel = g.henkel ? `<path d="${g.henkel}" fill="none" stroke="rgba(244,241,236,.55)" stroke-width="16" stroke-linecap="round"/>
+      <path d="${g.henkel}" fill="none" stroke="rgba(244,241,236,.14)" stroke-width="8" stroke-linecap="round"/>` : '';
+  return `<svg viewBox="${fertig && !mitDampf ? '60 50 180 310' : '0 -150 300 520'}" role="img" aria-label="${d.name} im Glas">
+    <defs><clipPath id="${uid}-clip"><path d="${g.innen}"/></clipPath></defs>
+    ${dampf}
+    <g id="${uid}-quelle"></g>
+    <rect id="${uid}-strahl" x="${LIPPE.x - 4}" y="${LIPPE.y}" width="8" height="0" rx="4"/>
+    ${henkel}
+    <path d="${g.body}" fill="rgba(255,255,255,.07)"/>
+    ${zimt}
+    <g clip-path="url(#${uid}-clip)">${schichten}${perlen}</g>
+    ${oben}
+    <path d="${g.body}" fill="none" stroke="rgba(244,241,236,.6)" stroke-width="3" stroke-linejoin="round"/>
+    ${g.fuss ? `<path d="${g.fuss}" fill="rgba(244,241,236,.18)" stroke="rgba(244,241,236,.6)" stroke-width="3" stroke-linejoin="round"/>` : ''}
+    <path d="M${parseFloat(g.body.split(' ')[0].slice(1)) + 14} ${g.rand + 16} L${parseFloat(g.body.split(' ')[0].slice(1)) + 24} ${g.unten - 30}" stroke="rgba(255,255,255,.22)" stroke-width="5" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* Ausgießer */
+function quelleSVG(s) {
+  if (s.q === 'kelle') {
+    return `<g><path d="M-62 -2 L-128 -70" stroke="#B9B2A6" stroke-width="8" stroke-linecap="round"/>
+      <path d="M2 -2 Q-2 30 -30 30 Q-58 30 -62 -2 Z" fill="#CFC8BC"/>
+      <ellipse cx="-30" cy="-1" rx="32" ry="5" fill="${s.c}"/>
+      <path d="M2 -2 Q-2 30 -30 30 Q-58 30 -62 -2" fill="none" stroke="#9E978B" stroke-width="2"/></g>`;
+  }
+  if (s.q === 'auslauf') {
+    return `<g><rect x="-70" y="-74" width="140" height="56" rx="10" fill="#2E2420"/>
+      <rect x="-70" y="-74" width="140" height="10" rx="5" fill="#3E322C"/>
+      <rect x="-12" y="-20" width="24" height="18" rx="4" fill="#4A3C35"/></g>`;
+  }
+  const f = FLASCHEN[s.f];
+  return `<g><path d="M-8 -40 L-8 0 L8 0 L8 -40 Z" fill="${f.glas}"/>
+    <path d="M-26 -180 L26 -180 L26 -74 Q26 -52 8 -40 L-8 -40 Q-26 -52 -26 -74 Z" fill="${f.glas}"/>
+    <rect x="-26" y="-150" width="52" height="56" fill="${f.etikett}"/>
+    <text x="0" y="-122" transform="rotate(90 0 -122)" text-anchor="middle" dominant-baseline="middle" font-family="Alegreya Sans, sans-serif" font-weight="700" font-size="15" fill="${f.dunkel ? '#2A0A08' : '#FFF'}">${f.text}</text>
+    <rect x="-18" y="-176" width="6" height="90" rx="3" fill="rgba(255,255,255,.25)"/></g>`;
+}
+
+/* ================= Animation ================= */
+const leise = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lauf = { ab: false };
+const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+
+function tween(ms, fn, ease = t => t) {
+  const meinLauf = lauf;
+  return new Promise(res => {
+    const t0 = performance.now();
+    function schritt(now) {
+      if (meinLauf.ab) return res();
+      const t = Math.min(1, (now - t0) / ms);
+      fn(ease(t));
+      t < 1 ? requestAnimationFrame(schritt) : res();
+    }
+    requestAnimationFrame(schritt);
+  });
+}
+const warte = ms => tween(ms, () => {});
+
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function mischen(a, b, t) {
+  const x = hex2rgb(a), y = hex2rgb(b);
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`;
+}
+
+function quelleSetzen(el, s, dx, winkel, alpha) {
+  el.setAttribute('transform', `translate(${LIPPE.x + dx} ${LIPPE.y}) rotate(${winkel})`);
+  el.style.opacity = alpha;
+}
+
+async function einschenken(d) {
+  lauf.ab = true;
+  lauf = { ab: false };
+  const meinLauf = lauf;
+  const uid = 'st';
+  const box = document.getElementById('szene');
+  box.innerHTML = szeneSVG(d, uid, false, true);
+  if (leise) { box.innerHTML = szeneSVG(d, uid, true, true); return; }
+
+  const $ = s => document.getElementById(`${uid}-${s}`);
+  const g = GLAESER[d.glas];
+  const hs = hoehen(d);
+  const quelle = $('quelle');
+  const strahl = $('strahl');
+  let kum = 0;
+
+  await warte(250);
+  for (let i = 0; i < d.schichten.length; i++) {
+    if (meinLauf.ab) return;
+    const s = d.schichten[i];
+    const rect = $('L' + i);
+    quelle.innerHTML = quelleSVG(s);
+    const ruhe = s.q === 'kelle' ? 0 : s.q === 'flasche' ? -112 : 0;
+    const giessen = s.q === 'kelle' ? 40 : s.q === 'flasche' ? -58 : 0;
+    const dxStart = s.q === 'auslauf' ? 0 : -90;
+
+    await tween(380, t => quelleSetzen(quelle, s, dxStart * (1 - t), ruhe, t), easeOut);
+    await tween(320, t => quelleSetzen(quelle, s, 0, ruhe + (giessen - ruhe) * t, 1), easeIO);
+
+    strahl.setAttribute('fill', s.c);
+    strahl.setAttribute('fill-opacity', s.a || 1);
+    const dauer = Math.max(700, Math.min(1800, hs[i] * 9));
+    const basis = g.unten - kum;
+    await tween(dauer, t => {
+      const h = hs[i] * t;
+      rect.setAttribute('y', basis - h);
+      rect.setAttribute('height', h + .5);
+      strahl.setAttribute('y', LIPPE.y);
+      strahl.setAttribute('height', Math.max(0, basis - h - LIPPE.y));
+    }, easeIO);
+    kum += hs[i];
+
+    const ende = g.unten - kum;
+    await Promise.all([
+      tween(220, t => {
+        const y = LIPPE.y + (ende - LIPPE.y) * t;
+        strahl.setAttribute('y', y);
+        strahl.setAttribute('height', Math.max(0, ende - y));
+      }),
+      tween(320, t => quelleSetzen(quelle, s, 0, giessen + (ruhe - giessen) * t, 1), easeIO)
+    ]);
+    const naechste = d.schichten[i + 1];
+    if (!naechste || naechste.q !== s.q || naechste.f !== s.f) {
+      await tween(280, t => quelleSetzen(quelle, s, dxStart * t, ruhe, 1 - t), easeIO);
+    }
+  }
+  if (meinLauf.ab) return;
+
+  if (d.mix) {
+    const starts = d.schichten.map(s => s.c);
+    await tween(800, t => {
+      d.schichten.forEach((s, i) => $('L' + i).setAttribute('fill', mischen(starts[i], d.mix, t)));
+    }, easeIO);
+  }
+
+  for (const art of d.deko || []) {
+    if (meinLauf.ab) return;
+    const el = $('D-' + art);
+    if (art === 'sahne') {
+      const ys = g.unten - kum + 6;
+      el.style.opacity = 1;
+      await tween(520, t => el.setAttribute('transform', `translate(150 ${ys}) scale(${t}) translate(-150 ${-ys})`), easeBack);
+    } else if (art === 'pulver') {
+      await tween(400, t => { el.style.opacity = t; el.setAttribute('transform', `translate(0 ${-20 * (1 - t)})`); }, easeOut);
+    } else {
+      const weg = art === 'zimt' ? -220 : -170;
+      el.style.opacity = 1;
+      await tween(560, t => el.setAttribute('transform', `translate(0 ${weg * (1 - t)})`), easeBack);
+    }
+  }
+  if (meinLauf.ab) return;
+  const dampf = $('dampf');
+  if (dampf) dampf.style.opacity = 1;
+  const perlen = $('perlen');
+  if (perlen) perlen.style.opacity = 1;
+}
+
+/* ================= Oberfläche ================= */
+const $ = id => document.getElementById(id);
+let aktiveKat = 'gluehwein';
+let aktuell = null;
+
+function zeige(id) {
+  ['start', 'karte'].forEach(s => $(s).classList.toggle('on', s === id));
+}
+
+function tabsBauen() {
+  $('tabs').innerHTML = KATEGORIEN.map(k =>
+    `<button role="tab" data-kat="${k.id}" aria-selected="${k.id === aktiveKat}">${k.name}</button>`).join('');
+}
+
+function hauptfarbe(d) { return d.mix || d.schichten[0].c; }
+function glow(farbe, a) { const [r, g, b] = hex2rgb(farbe); return `rgba(${r},${g},${b},${a})`; }
+
+function listeBauen() {
+  const liste = GETRAENKE.filter(d => d.kat === aktiveKat);
+  $('liste').innerHTML = liste.map((d, i) => `
+    <button class="kachel" data-id="${d.id}" style="--farbe:${glow(hauptfarbe(d), .28)}; animation-delay:${i * 40}ms">
+      ${szeneSVG(d, 'k-' + d.id, true, false)}
+      <span>
+        <span class="n">${d.name}${d.alk ? '' : ' <span class="null">0,0 %</span>'}</span>
+        <span class="t" style="display:block">${d.text}</span>
+      </span>
+    </button>`).join('');
+  $('liste').scrollTop = 0;
+}
+
+function detailOeffnen(id) {
+  const d = GETRAENKE.find(x => x.id === id);
+  aktuell = d;
+  $('detail').style.setProperty('--glow', glow(hauptfarbe(d), .3));
+  $('infos').innerHTML = `
+    <h2>${d.name}</h2>
+    <p class="unter">${d.text}${d.alk ? '' : ' <span class="null">0,0 %</span>'}</p>
+    <h3>${d.zutatenTitel || 'Zutaten'}</h3>
+    <ul>${d.zutaten.map(z => `<li>${z}</li>`).join('')}</ul>
+    <h3>So geht's</h3>
+    <ol>${d.schritte.map(z => `<li>${z}</li>`).join('')}</ol>
+    ${d.wissen ? `<h3>Gut zu wissen</h3><p class="wissen">${d.wissen}</p>` : ''}`;
+  $('infos').scrollTop = 0;
+  $('detail').classList.add('on');
+  einschenken(d);
+}
+
+function detailSchliessen() {
+  lauf.ab = true;
+  $('detail').classList.remove('on');
+}
+
+/* Überrasch mich */
+async function ueberrasch() {
+  const ziel = GETRAENKE[Math.floor(Math.random() * GETRAENKE.length)];
+  const name = $('zufallName');
+  $('zufall').classList.add('on');
+  if (!leise) {
+    let pause = 50;
+    for (let i = 0; i < 18; i++) {
+      name.textContent = GETRAENKE[Math.floor(Math.random() * GETRAENKE.length)].name;
+      await new Promise(r => setTimeout(r, pause));
+      pause *= 1.14;
+    }
+  }
+  name.textContent = ziel.name;
+  await new Promise(r => setTimeout(r, 900));
+  $('zufall').classList.remove('on');
+  detailOeffnen(ziel.id);
+}
+
+/* Bildschirm wach halten */
+let sperre = null;
+async function wachHalten() {
+  try { if ('wakeLock' in navigator && !sperre) { sperre = await navigator.wakeLock.request('screen'); sperre.addEventListener('release', () => sperre = null); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wachHalten(); });
+
+/* Schnee auf der Startseite */
+function schnee() {
+  const cv = $('schnee'), ctx = cv.getContext('2d');
+  let w, h, flocken;
+  function groesse() {
+    w = cv.width = innerWidth * devicePixelRatio;
+    h = cv.height = innerHeight * devicePixelRatio;
+    flocken = Array.from({ length: 70 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (1 + Math.random() * 2.5) * devicePixelRatio, v: (.3 + Math.random() * .8) * devicePixelRatio, p: Math.random() * 6 }));
+  }
+  groesse();
+  addEventListener('resize', groesse);
+  function male() {
+    if ($('start').classList.contains('on')) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(244,241,236,.55)';
+      for (const f of flocken) {
+        f.y += f.v; f.p += .01; f.x += Math.sin(f.p) * .4;
+        if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+      }
+    }
+    requestAnimationFrame(male);
+  }
+  if (!leise) male();
+}
+
+/* Ereignisse */
+$('zurKarte').addEventListener('click', () => { wachHalten(); zeige('karte'); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  aktiveKat = b.dataset.kat; tabsBauen(); listeBauen();
+});
+$('liste').addEventListener('click', e => {
+  const k = e.target.closest('.kachel'); if (k) { wachHalten(); detailOeffnen(k.dataset.id); }
+});
+$('zurueck').addEventListener('click', detailSchliessen);
+$('nochmal').addEventListener('click', () => aktuell && einschenken(aktuell));
+$('ueberrasch').addEventListener('click', () => { wachHalten(); ueberrasch(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') detailSchliessen(); });
+
+/* Start */
+const startDrink = GETRAENKE[0];
+$('starttasse').innerHTML = szeneSVG(startDrink, 'start', true, true).replace('viewBox="0 -150 300 520"', 'viewBox="40 0 260 370" style="height:100%;width:auto;overflow:visible"');
+tabsBauen();
+listeBauen();
+schnee();
+
+/* Offline-Speicher (nur auf dem eigenen Webspace) */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
